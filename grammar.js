@@ -93,9 +93,20 @@ export default grammar({
     ),
 
     slot_entry: $ => choice(
-      seq(field('from', $.slot_id), '-', field('to', $.slot_id)),
-      $.slot_id,
+      seq(field('from', $._slot), '-', field('to', $._slot)),
+      $._slot,
     ),
+
+    _slot: $ => choice($.slot_id, alias($._slot_expression, $.expression)),
+
+    // `-` separates the ends of a range, so subtraction needs parentheses.
+    _slot_expression: $ => choice(
+      $.identifier,
+      $.parenthesized_expression,
+      alias($._slot_infix, $.infix_expression),
+    ),
+
+    _slot_infix: $ => prec.left(1, seq($._slot, choice('+', '*'), $._slot)),
 
     slot_id: $ => /[0-9]+/,
 

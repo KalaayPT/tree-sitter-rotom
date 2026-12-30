@@ -119,3 +119,40 @@ script Main #2:
       slots: (slot_id))
     (statement
       (end_statement))))
+
+==================
+Constants in a slot list
+==================
+
+script Main #[1-MAX_TRAINERS, MAX_TRAINERS + 1, 1-(LAST - FIRST)]:
+    End
+
+---
+
+(source_file
+  (function_definition
+    (function_header
+      name: (identifier)
+      slots: (slot_list
+        (slot_entry
+          from: (slot_id)
+          to: (expression
+            (identifier)))
+        (slot_entry
+          (expression
+            (infix_expression
+              (expression
+                (identifier))
+              (slot_id))))
+        (slot_entry
+          from: (slot_id)
+          to: (expression
+            (parenthesized_expression
+              (expression
+                (infix_expression
+                  (expression
+                    (identifier))
+                  (expression
+                    (identifier)))))))))
+    (statement
+      (end_statement))))

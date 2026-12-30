@@ -288,7 +288,7 @@
               "name": "from",
               "content": {
                 "type": "SYMBOL",
-                "name": "slot_id"
+                "name": "_slot"
               }
             },
             {
@@ -300,16 +300,86 @@
               "name": "to",
               "content": {
                 "type": "SYMBOL",
-                "name": "slot_id"
+                "name": "_slot"
               }
             }
           ]
         },
         {
           "type": "SYMBOL",
-          "name": "slot_id"
+          "name": "_slot"
         }
       ]
+    },
+    "_slot": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "slot_id"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_slot_expression"
+          },
+          "named": true,
+          "value": "expression"
+        }
+      ]
+    },
+    "_slot_expression": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "parenthesized_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_slot_infix"
+          },
+          "named": true,
+          "value": "infix_expression"
+        }
+      ]
+    },
+    "_slot_infix": {
+      "type": "PREC_LEFT",
+      "value": 1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_slot"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "+"
+              },
+              {
+                "type": "STRING",
+                "value": "*"
+              }
+            ]
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_slot"
+          }
+        ]
+      }
     },
     "slot_id": {
       "type": "PATTERN",

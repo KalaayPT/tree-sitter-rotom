@@ -306,6 +306,10 @@
         {
           "type": "expression",
           "named": true
+        },
+        {
+          "type": "slot_id",
+          "named": true
         }
       ]
     }
@@ -679,6 +683,10 @@
         "required": false,
         "types": [
           {
+            "type": "expression",
+            "named": true
+          },
+          {
             "type": "slot_id",
             "named": true
           }
@@ -688,6 +696,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "expression",
+            "named": true
+          },
           {
             "type": "slot_id",
             "named": true
@@ -699,6 +711,10 @@
       "multiple": false,
       "required": false,
       "types": [
+        {
+          "type": "expression",
+          "named": true
+        },
         {
           "type": "slot_id",
           "named": true
