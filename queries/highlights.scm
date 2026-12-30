@@ -25,8 +25,8 @@
 [
   "==" "!=" "<=" ">=" "<" ">" "&&" "||" "and" "or"
   "+" "-" "*"
-  "!" "not"
-  "(" ")" "[" "]" "," "#" ":"
+  "!" "not" "->"
+  "(" ")" "[" "]" "," "#" ":" "::"
 ] @operator
 
 (preprocessor_directive) @preproc
@@ -48,3 +48,10 @@
 (command_statement name: (identifier) @function.call)
 (movement_statement command: (identifier) @function.call)
 (call_expression function: (identifier) @function.call)
+(into_clause ".into" @function.call)
+(menu_statement name: (identifier) @function.call)
+(menu_method name: (local_label) @function.call)
+
+(menu_entry target: (identifier) @type)
+(menu_entry target: (local_label) @type)
+(module_reference script: (identifier) @type)

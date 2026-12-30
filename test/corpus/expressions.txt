@@ -1,0 +1,108 @@
+==================
+Inline actions
+==================
+
+script test #1:
+    ApplyMovement 255, action(FaceSouth)
+    ApplyMovement 255, action(
+        WalkNorth 2
+        FaceSouth
+        EndMovement
+    )
+
+---
+
+(source_file
+  (function_definition
+    (function_header
+      name: (identifier)
+      slots: (slot_id))
+    (statement
+      (command_statement
+        name: (identifier)
+        (argument_list
+          (expression
+            (number))
+          (expression
+            (inline_action
+              (movement_statement
+                command: (identifier)))))))
+    (statement
+      (command_statement
+        name: (identifier)
+        (argument_list
+          (expression
+            (number))
+          (expression
+            (inline_action
+              (movement_statement
+                command: (identifier)
+                (expression
+                  (number)))
+              (movement_statement
+                command: (identifier)))))))))
+
+==================
+Result variable and script in another file
+==================
+
+script test #1:
+    if AddItem(4, 1).into(0x8004) == 1 then
+        CallStd common::GiveItem
+    endif
+
+---
+
+(source_file
+  (function_definition
+    (function_header
+      name: (identifier)
+      slots: (slot_id))
+    (statement
+      (if_statement
+        (expression
+          (infix_expression
+            (expression
+              (call_expression
+                function: (identifier)
+                (expression
+                  (number))
+                (expression
+                  (number))
+                (into_clause
+                  (expression
+                    (number)))))
+            (expression
+              (number))))
+        (statement
+          (command_statement
+            name: (identifier)
+            (argument_list
+              (expression
+                (module_reference
+                  module: (identifier)
+                  script: (identifier))))))))))
+
+==================
+Text with escapes, and slashes that are not a comment
+==================
+
+script test #1:
+    Message "// One\nTwo \"three\""
+
+---
+
+(source_file
+  (function_definition
+    (function_header
+      name: (identifier)
+      slots: (slot_id))
+    (statement
+      (command_statement
+        name: (identifier)
+        (argument_list
+          (expression
+            (string
+              (escape_sequence)
+              (escape_sequence)
+              (escape_sequence))))))))

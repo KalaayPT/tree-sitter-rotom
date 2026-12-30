@@ -26,6 +26,8 @@ export default grammar({
     [$.command_statement],
     [$.movement_statement],
     [$.function_header, $.command_statement],
+    // A newline after `Menu(...)` ends the statement, unless a `.method()` follows.
+    [$.menu_statement, $.menu_method],
   ],
 
   rules: {
@@ -124,6 +126,7 @@ export default grammar({
 
     statement: $ => choice(
       $.command_statement,
+      $.menu_statement,
       $.if_statement,
       $.while_statement,
       $.match_statement,
@@ -155,6 +158,52 @@ export default grammar({
       optional(seq($.expression, repeat(seq(',', $.expression)))),
       ')',
     )),
+
+    // Menu("Yes" -> Accept, ("No", "Help text") -> Refuse).cancel(Refuse)
+    menu_statement: $ => seq(
+      field('name', $.identifier),
+      '(',
+      repeat(/\r?\n/),
+      $.menu_entry,
+      repeat(seq(',', repeat(/\r?\n/), $.menu_entry)),
+      optional(','),
+      repeat(/\r?\n/),
+      ')',
+      repeat($.menu_method),
+      /\r?\n/,
+    ),
+
+    menu_entry: $ => seq(
+      field('label', choice($.expression, $.menu_label)),
+      '->',
+      field('target', choice($.identifier, $.local_label)),
+    ),
+
+    // An entry's text together with its help text.
+    menu_label: $ => seq(
+      '(',
+      $.expression,
+      ',',
+      repeat(/\r?\n/),
+      $.expression,
+      repeat(/\r?\n/),
+      ')',
+    ),
+
+    // `.prompt("...")` and so on, on the same line or on a new one.
+    menu_method: $ => seq(
+      repeat(/\r?\n/),
+      field('name', $.local_label),
+      '(',
+      optional(seq(
+        $._menu_argument,
+        repeat(seq(',', repeat(/\r?\n/), $._menu_argument)),
+        repeat(/\r?\n/),
+      )),
+      ')',
+    ),
+
+    _menu_argument: $ => choice($.expression, $.menu_entry, $.menu_label),
 
     if_statement: $ => seq(
       'if',
@@ -239,6 +288,8 @@ export default grammar({
 
     expression: $ => choice(
       $.call_expression,
+      $.inline_action,
+      $.module_reference,
       $.identifier,
       $.number,
       $.boolean,
@@ -253,18 +304,49 @@ export default grammar({
       '(',
       optional(seq($.expression, repeat(seq(',', $.expression)))),
       ')',
+      optional($.into_clause),
     )),
+
+    // `.into(VAR)` after a call chooses the variable for its result.
+    into_clause: $ => seq('.into', '(', $.expression, ')'),
+
+    // action(WalkNorth 2), with one movement per line if there are more
+    inline_action: $ => seq(
+      'action',
+      '(',
+      repeat(/\r?\n/),
+      optional(seq(
+        alias($._inline_movement, $.movement_statement),
+        repeat(seq(repeat1(/\r?\n/), alias($._inline_movement, $.movement_statement))),
+        repeat(/\r?\n/),
+      )),
+      optional(seq('EndMovement', repeat(/\r?\n/))),
+      ')',
+    ),
+
+    _inline_movement: $ => seq(
+      field('command', $.identifier),
+      optional($.expression),
+    ),
+
+    // A script in another file, by name or number: `common::GiveItem`
+    module_reference: $ => seq(
+      field('module', choice($.identifier, $.number)),
+      '::',
+      field('script', choice($.identifier, $.number)),
+    ),
 
     string: $ => seq(
       '"',
       repeat(choice(
         $.escape_sequence,
-        /[^"\\]+/,
+        // Without `prec`, `//` at the start of a text would begin a comment.
+        token.immediate(prec(1, /[^"\\]+/)),
       )),
       '"',
     ),
 
-    escape_sequence: $ => /\\"/,
+    escape_sequence: $ => token.immediate(/\\./),
 
     prefix_expression: $ => prec.left(1, seq(
       choice('not', '!', '-'),

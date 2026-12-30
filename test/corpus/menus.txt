@@ -1,0 +1,89 @@
+==================
+Menu with help texts and methods on their own lines
+==================
+
+script test #1:
+    Menu(
+        "Yes" -> Accept,
+        ("No", "Help text") -> .refuse,
+    )
+    .prompt("Really?")
+    .position(1, 1)
+    .cancel(("Bye", "Leave") -> .refuse)
+
+    LockAll
+
+---
+
+(source_file
+  (function_definition
+    (function_header
+      name: (identifier)
+      slots: (slot_id))
+    (statement
+      (menu_statement
+        name: (identifier)
+        (menu_entry
+          label: (expression
+            (string))
+          target: (identifier))
+        (menu_entry
+          label: (menu_label
+            (expression
+              (string))
+            (expression
+              (string)))
+          target: (local_label))
+        (menu_method
+          name: (local_label)
+          (expression
+            (string)))
+        (menu_method
+          name: (local_label)
+          (expression
+            (number))
+          (expression
+            (number)))
+        (menu_method
+          name: (local_label)
+          (menu_entry
+            label: (menu_label
+              (expression
+                (string))
+              (expression
+                (string)))
+            target: (local_label)))))
+    (statement
+      (command_statement
+        name: (identifier)))))
+
+==================
+A label after a menu is not a method
+==================
+
+script test #1:
+    Menu("Yes" -> .next).scrollable()
+.next:
+    End
+
+---
+
+(source_file
+  (function_definition
+    (function_header
+      name: (identifier)
+      slots: (slot_id))
+    (statement
+      (menu_statement
+        name: (identifier)
+        (menu_entry
+          label: (expression
+            (string))
+          target: (local_label))
+        (menu_method
+          name: (local_label))))
+    (statement
+      (local_label_definition
+        (local_label)))
+    (statement
+      (end_statement))))
